@@ -167,7 +167,7 @@ class PptxConverter(DocumentConverter):
                         md_content += shape.text + "\n"
 
                 # Group Shapes
-                if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.GROUP:
+                if self._is_group(shape):
                     sorted_shapes = sorted(
                         shape.shapes,
                         key=lambda x: (
@@ -200,17 +200,31 @@ class PptxConverter(DocumentConverter):
         return DocumentConverterResult(markdown=md_content.strip())
 
     def _is_picture(self, shape):
-        if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:
-            return True
-        if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PLACEHOLDER:
-            if hasattr(shape, "image"):
+        try:
+            if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:
                 return True
-        return False
+            if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PLACEHOLDER:
+                if hasattr(shape, "image"):
+                    return True
+            return False
+        except NotImplementedError:
+            return False
 
     def _is_table(self, shape):
-        if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.TABLE:
-            return True
-        return False
+        try:
+            if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.TABLE:
+                return True
+            return False
+        except NotImplementedError:
+            return False
+    
+    def _is_group(self, shape):
+        try:
+            if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.GROUP:
+                return True
+            return False
+        except NotImplementedError:
+            return False
 
     def _convert_table_to_markdown(self, table, **kwargs):
         # Write the table as HTML, then convert it to Markdown
